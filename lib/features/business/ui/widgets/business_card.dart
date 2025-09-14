@@ -24,7 +24,7 @@ class BusinessCard<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      elevation: 4,
+      elevation: 1.5,
       color: CustomTheme.backgroundColor,
       child: ListTile(
         title: Text(

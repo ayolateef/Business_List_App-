@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter/material.dart';
 
 class CustomTheme {
-  // Theme colors
   static const Color primaryColor = Color(0xFF1976D2);
   static const Color accentColor = Color(0xFFFFC107);
   static const Color backgroundColor = Color(0xFFF5F5F5);
@@ -11,7 +10,6 @@ class CustomTheme {
   static const Color textColor = Color(0xFF212121);
   static const Color secondaryTextColor = Color(0xFF757575);
 
-  // Reusable text styles
   static TextStyle headline1 = TextStyle(
     fontSize: 24.sp,
     fontWeight: FontWeight.bold,
@@ -45,10 +43,9 @@ class CustomTheme {
   static TextStyle buttonText = TextStyle(
     fontSize: 16.sp,
     fontWeight: FontWeight.w500,
-    color: Colors.white,
+    color: Colors.white, // High contrast for visibility
   );
 
-  // ThemeData for the app
   static ThemeData get themeData => ThemeData(
     primaryColor: primaryColor,
     scaffoldBackgroundColor: backgroundColor,
@@ -64,6 +61,7 @@ class CustomTheme {
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: primaryColor,
+        foregroundColor: Colors.white, // Ensure high contrast
         textStyle: buttonText,
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       ),

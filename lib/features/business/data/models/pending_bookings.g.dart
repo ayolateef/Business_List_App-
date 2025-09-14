@@ -8,7 +8,7 @@ part of 'pending_bookings.dart';
 
 class PendingBookingAdapter extends TypeAdapter<PendingBooking> {
   @override
-  final int typeId = 3;
+  final int typeId = 2;
 
   @override
   PendingBooking read(BinaryReader reader) {
@@ -17,28 +17,34 @@ class PendingBookingAdapter extends TypeAdapter<PendingBooking> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return PendingBooking(
-      slotId: fields[0] as String,
-      userId: fields[1] as String,
-      businessId: fields[2] as String,
-      locationId: fields[3] as String,
-      timestamp: fields[4] as DateTime,
+      id: fields[0] as String,
+      slotId: fields[1] as String,
+      userId: fields[2] as String,
+      businessId: fields[3] as String,
+      locationId: fields[4] as String,
+      createdAt: fields[5] as DateTime,
+      status: fields[6] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, PendingBooking obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
-      ..write(obj.slotId)
+      ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.userId)
+      ..write(obj.slotId)
       ..writeByte(2)
-      ..write(obj.businessId)
+      ..write(obj.userId)
       ..writeByte(3)
-      ..write(obj.locationId)
+      ..write(obj.businessId)
       ..writeByte(4)
-      ..write(obj.timestamp);
+      ..write(obj.locationId)
+      ..writeByte(5)
+      ..write(obj.createdAt)
+      ..writeByte(6)
+      ..write(obj.status);
   }
 
   @override

@@ -12,8 +12,13 @@ import '../../features/business/data/models/pending_bookings.dart';
 Future<void> initHive() async {
   final dir = await getApplicationDocumentsDirectory();
   Hive.init(dir.path);
-  Hive.registerAdapter(BusinessAdapter());
-  Hive.registerAdapter(SlotAdapter());
-  Hive.registerAdapter(BookingAdapter());
-  Hive.registerAdapter(PendingBookingAdapter());
+  try {
+    Hive.registerAdapter(BusinessAdapter());
+    Hive.registerAdapter(SlotAdapter());
+    Hive.registerAdapter(BookingAdapter());
+    Hive.registerAdapter(PendingBookingAdapter());
+  } on HiveError catch (_) {
+    print('Adapters are already registered, skipping registration.');
+
+  }
 }

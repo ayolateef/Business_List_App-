@@ -17,22 +17,26 @@ class BusinessAdapter extends TypeAdapter<Business> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return Business(
-      name: fields[0] as String,
-      location: fields[1] as String,
-      contactNumber: fields[2] as String,
+      id: fields[0] as String,
+      name: fields[1] as String,
+      description: fields[2] as String,
+      locations: (fields[3] as List).cast<String>(),
+      contactNumber: fields[4] as String,
     );
   }
 
   @override
   void write(BinaryWriter writer, Business obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
-      ..write(obj.name)
+      ..write(obj.id)
       ..writeByte(1)
-      ..write(obj.location)
+      ..write(obj.name)
       ..writeByte(2)
-      ..write(obj.contactNumber);
+      ..write(obj.description)
+      ..writeByte(3)
+      ..write(obj.locations);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:business_list_app/features/business/data/models/slot.dart';
 import 'package:business_list_app/features/business/data/repositories/booking_repository.dart';
 import 'package:business_list_app/features/business/providers/booking_provider.dart';
 import 'package:business_list_app/features/business/ui/screens/calender_screen.dart';
+import 'package:business_list_app/features/business/ui/widgets/animated_button.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,12 +15,6 @@ import 'package:business_list_app/core/utils/hive_init.dart';
 import 'package:mockito/mockito.dart';
 import 'package:shimmer/shimmer.dart';
 
-// Mock Connectivity for offline testing
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:business_list_app/core/utils/hive_init.dart';
 import 'package:connectivity_plus_platform_interface/connectivity_plus_platform_interface.dart';
 
 

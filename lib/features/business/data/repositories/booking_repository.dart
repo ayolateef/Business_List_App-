@@ -1,4 +1,6 @@
+
 import 'dart:math';
+
 import 'package:dio/dio.dart';
 import 'package:hive/hive.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -7,15 +9,12 @@ import '../models/pending_bookings.dart';
 import '../models/slot.dart';
 
 
-import 'package:dio/dio.dart';
-import 'package:hive/hive.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-
 class BookingRepository {
   final Dio _dio;
   Box<Slot>? _slotBox;
   Box<Booking>? _bookingBox;
   Box<PendingBooking>? _pendingBox;
+  final Random _random = Random();
 
   BookingRepository() : _dio = Dio() {
     _dio.interceptors.add(InterceptorsWrapper(
@@ -49,7 +48,28 @@ class BookingRepository {
     _pendingBox = await Hive.openBox<PendingBooking>('pending_bookings');
   }
 
-  Future<List<Slot>> fetchSlots(String businessId, String locationId) async {
+  Future<List<String>> getLocations(String businessId) async {
+    try {
+      // Lists for generating realistic location names
+      final cities = ['New York', 'Los Angeles', 'Chicago', 'Miami', 'Seattle', 'Boston', 'Austin', 'Denver'];
+      final streets = ['Main St', 'Park Ave', 'Broadway', 'Elm St', 'Cedar Rd', 'Oak Lane', 'Maple Dr', 'Pine St'];
+
+      // Generate a random number of locations (2 to 5)
+      final locationCount = 2 + _random.nextInt(4);
+      final locations = List.generate(locationCount, (index) {
+        final city = cities[_random.nextInt(cities.length)];
+        final street = streets[_random.nextInt(streets.length)];
+        final streetNumber = 100 + _random.nextInt(900); // Random number between 100 and 999
+        return '$streetNumber $street, $city';
+      });
+
+      return locations;
+    } catch (e) {
+      throw Exception('Failed to fetch locations: $e');
+    }
+  }
+
+  Future<List<Slot>> getAvailableSlots(String businessId, String locationId) async {
     try {
       final mockSlots = [
         Slot(
@@ -84,25 +104,57 @@ class BookingRepository {
     }
   }
 
+  Future<bool> checkSlotAvailability(String slotId, String businessId, String locationId) async {
+    try {
+      if (_slotBox != null) {
+        final slot = _slotBox!.values.firstWhere(
+              (s) => s.id == slotId,
+          orElse: () => Slot(
+            id: slotId,
+            businessId: businessId,
+            locationId: locationId,
+            startTime: DateTime.now(),
+            endTime: DateTime.now().add(Duration(hours: 1)),
+            isAvailable: false,
+          ),
+        );
+        return slot.isAvailable;
+      }
+      return true; // Assume available for mock
+    } catch (e) {
+      throw Exception('Failed to check slot availability: $e');
+    }
+  }
+
+  Future<void> storePendingBooking(PendingBooking booking) async {
+    if (_pendingBox != null) {
+      await _pendingBox!.put(booking.id, booking);
+    } else {
+      throw Exception('Pending bookings box not initialized');
+    }
+  }
+
   Future<Booking> bookSlot(String slotId, String userId, String businessId, String locationId) async {
     if (await _isOffline()) {
       final pending = PendingBooking(
+        id: 'offline_${DateTime.now().millisecondsSinceEpoch}',
         slotId: slotId,
         userId: userId,
         businessId: businessId,
         locationId: locationId,
-        timestamp: DateTime.now(),
+        createdAt: DateTime.now(),
+        status: 'pending',
       );
-      await _pendingBox!.add(pending);
+      await storePendingBooking(pending);
       final booking = Booking(
-        id: 'offline_${pending.timestamp.millisecondsSinceEpoch}',
+        id: pending.id,
         slotId: slotId,
         userId: userId,
         businessId: businessId,
         locationId: locationId,
         bookingTime: DateTime.now(),
       );
-      await _bookingBox!.add(booking);
+      await _bookingBox!.put(booking.id, booking);
       final slot = _slotBox!.values.firstWhere((s) => s.id == slotId);
       slot.isAvailable = false;
       await _slotBox!.put(slot.id, slot);
@@ -110,7 +162,6 @@ class BookingRepository {
     }
 
     try {
-      // Mock API response for testing
       final response = {
         'id': 'booking_${DateTime.now().millisecondsSinceEpoch}',
         'slotId': slotId,
@@ -121,7 +172,7 @@ class BookingRepository {
       };
       final booking = Booking.fromJson(response);
       if (_bookingBox != null) {
-        await _bookingBox!.add(booking);
+        await _bookingBox!.put(booking.id, booking);
       }
       if (_slotBox != null) {
         final slot = _slotBox!.values.firstWhere((s) => s.id == slotId);

@@ -22,7 +22,7 @@ class BusinessDetailScreen extends StatelessWidget {
           children: [
             Text('Name: ${business.name}', style: CustomTheme.bodyText1),
             SizedBox(height: 8.h),
-            Text('Location: ${business.location}', style: CustomTheme.bodyText1),
+            Text('Location: ${business.locations}', style: CustomTheme.bodyText1),
             SizedBox(height: 8.h),
             Text('Contact: ${business.contactNumber}', style: CustomTheme.bodyText1),
             SizedBox(height: 16.h),
